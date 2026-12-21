@@ -827,9 +827,103 @@
   .timer-fill.ready { background: var(--earn); }
 
   .hidden { display: none !important; }
+
+  /* Family PIN lock screen */
+  .pin-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .pin-lock-overlay.hidden { display: none !important; }
+  .pin-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: 0 12px 36px rgba(31,29,26,0.12);
+    padding: 28px 26px 24px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+  .pin-title { font-size: 21px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+  .pin-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; line-height: 1.4; }
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+  .pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: transparent;
+    transition: all .12s;
+  }
+  .pin-dot.filled { background: var(--jaeeun); border-color: var(--jaeeun); }
+  .pin-err { font-size: 12.5px; color: var(--danger); min-height: 18px; margin-bottom: 10px; font-weight: 600; }
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .pin-key {
+    height: 54px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pin-key:active { transform: scale(0.96); background: var(--jaeeun-bg); }
+  .pin-key.action { font-size: 15px; background: var(--jaeeun); color: #fff; border-color: var(--jaeeun); }
+  .pin-key.action:disabled { opacity: 0.45; }
+  .pin-lock-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
+<div class="pin-lock-overlay" id="pinLockOverlay">
+  <div class="pin-card">
+    <div class="pin-title" id="pinTitle">🔒 우리 부부 미션보드</div>
+    <div class="pin-sub" id="pinSub">연결 확인 중이에요...</div>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key" data-digit="1">1</button>
+      <button type="button" class="pin-key" data-digit="2">2</button>
+      <button type="button" class="pin-key" data-digit="3">3</button>
+      <button type="button" class="pin-key" data-digit="4">4</button>
+      <button type="button" class="pin-key" data-digit="5">5</button>
+      <button type="button" class="pin-key" data-digit="6">6</button>
+      <button type="button" class="pin-key" data-digit="7">7</button>
+      <button type="button" class="pin-key" data-digit="8">8</button>
+      <button type="button" class="pin-key" data-digit="9">9</button>
+      <button type="button" class="pin-key" id="pinDelBtn">지움</button>
+      <button type="button" class="pin-key" data-digit="0">0</button>
+      <button type="button" class="pin-key action" id="pinOkBtn" disabled>확인</button>
+    </div>
+  </div>
+</div>
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -842,7 +936,8 @@
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="board">미션 보드</button>
       <button class="tab-btn" data-tab="shop">보상 상점</button>
-      <button class="tab-btn" data-tab="history">
+      <button class="pin-lock-btn" id="manualLockBtn" title="화면 잠금">🔒 잠금</button>
+  <button class="tab-btn" data-tab="history">
         기록·대기함
         <span class="badge hidden" id="pendingBadge">0</span>
       </button>
@@ -1827,8 +1922,132 @@
     renderBadge();
   }
 
+
+  // Family PIN Lock Logic (server-verified SHA-256 hash on Supabase)
+  const pinOverlay = document.getElementById("pinLockOverlay");
+  const pinTitleEl = document.getElementById("pinTitle");
+  const pinSubEl = document.getElementById("pinSub");
+  const pinDotsEl = document.getElementById("pinDots");
+  const pinErrEl = document.getElementById("pinErr");
+  const pinOkBtn = document.getElementById("pinOkBtn");
+  const pinDelBtn = document.getElementById("pinDelBtn");
+  let pinBuf = "";
+  let pinMode = "verify";
+
+  function renderPinDots() {
+    pinDotsEl.innerHTML = "";
+    const count = Math.max(4, pinBuf.length);
+    for (let i = 0; i < Math.min(count, 8); i++) {
+      const d = document.createElement("span");
+      d.className = "pin-dot" + (i < pinBuf.length ? " filled" : "");
+      pinDotsEl.appendChild(d);
+    }
+    pinOkBtn.disabled = pinBuf.length < 4;
+  }
+
+  function unlockDevice() {
+    localStorage.setItem("cm_unlocked_v1", "yes");
+    pinOverlay.classList.add("hidden");
+    pinBuf = "";
+    pinErrEl.textContent = "";
+    initCloudSync();
+  }
+
+  async function initPinGate() {
+    renderPinDots();
+    const alreadyUnlocked = localStorage.getItem("cm_unlocked_v1") === "yes";
+    try {
+      const r = await fetch(TG_FN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "pin_status" })
+      });
+      const res = await r.json();
+      if (res && res.has_pin) {
+        if (alreadyUnlocked) {
+          pinOverlay.classList.add("hidden");
+          initCloudSync();
+          return;
+        }
+        pinMode = "verify";
+        pinTitleEl.textContent = "🔒 가족 비밀번호 입력";
+        pinSubEl.textContent = "한 번만 풀면 이 기기에서는 계속 열려 있어요.";
+        pinOverlay.classList.remove("hidden");
+      } else {
+        pinMode = "setup";
+        pinTitleEl.textContent = "🔐 비밀번호 처음 설정";
+        pinSubEl.textContent = "다른 사람이 못 보게 쓸 숫자 4~6자리를 입력해 주세요.";
+        pinOverlay.classList.remove("hidden");
+      }
+    } catch (e) {
+      if (alreadyUnlocked) {
+        pinOverlay.classList.add("hidden");
+        initCloudSync();
+      } else {
+        pinSubEl.textContent = "인터넷 연결을 확인한 뒤 다시 열어 주세요.";
+      }
+    }
+  }
+
+  pinOverlay.querySelectorAll("[data-digit]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (pinBuf.length >= 8) return;
+      pinBuf += btn.dataset.digit;
+      pinErrEl.textContent = "";
+      renderPinDots();
+    });
+  });
+
+  pinDelBtn.addEventListener("click", () => {
+    pinBuf = pinBuf.slice(0, -1);
+    pinErrEl.textContent = "";
+    renderPinDots();
+  });
+
+  pinOkBtn.addEventListener("click", async () => {
+    if (pinBuf.length < 4) return;
+    pinOkBtn.disabled = true;
+    pinErrEl.textContent = "";
+    try {
+      const action = pinMode === "setup" ? "set_pin" : "verify_pin";
+      const r = await fetch(TG_FN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, pin: pinBuf })
+      });
+      const res = await r.json();
+      if (pinMode === "setup" && res && res.ok) {
+        showToast("비밀번호 잠금이 설정됐어요!");
+        unlockDevice();
+      } else if (pinMode === "verify" && res && res.unlocked) {
+        unlockDevice();
+      } else {
+        pinErrEl.textContent = (res && res.error) ? res.error : "비밀번호가 틀렸어요. 다시 입력해 주세요!";
+        pinBuf = "";
+        renderPinDots();
+      }
+    } catch (e) {
+      pinErrEl.textContent = "확인 중 오류가 났어요. 다시 시도해 주세요.";
+      pinOkBtn.disabled = false;
+    }
+  });
+
+  const manualLockBtn = document.getElementById("manualLockBtn");
+  if (manualLockBtn) {
+    manualLockBtn.addEventListener("click", () => {
+      localStorage.removeItem("cm_unlocked_v1");
+      pinMode = "verify";
+      pinTitleEl.textContent = "🔒 가족 비밀번호 입력";
+      pinSubEl.textContent = "한 번만 풀면 이 기기에서는 계속 열려 있어요.";
+      pinBuf = "";
+      pinErrEl.textContent = "";
+      renderPinDots();
+      pinOverlay.classList.remove("hidden");
+    });
+  }
+
   renderAll();
-  initCloudSync();
+  initPinGate();
 })();
 </script>
 <script>
