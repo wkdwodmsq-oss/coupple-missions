@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리 부부 미션보드</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-soft: #fbfaf7;
+    --line: #e6e1d7;
+    --text: #1f1d1a;
+    --muted: #6e685f;
+    --jaeeun: #2b59c3;
+    --jaeeun-bg: #eef3ff;
+    --jaeeun-line: #cddbfa;
+    --wonkyung: #c44569;
+    --wonkyung-bg: #fff0f4;
+    --wonkyung-line: #f6cdd9;
+    --earn: #1f7a53;
+    --earn-bg: #e9f6ef;
+    --steal: #b45309;
+    --steal-bg: #fff6e6;
+    --steal-line: #f5d8a8;
+    --danger: #c0392b;
+    --shadow: 0 4px 16px rgba(31, 29, 26, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --surface-soft: #262522;
+      --line: #34322e;
+      --text: #f3f1ec;
+      --muted: #a6a095;
+      --jaeeun: #7aa2ff;
+      --jaeeun-bg: #1b2438;
+      --jaeeun-line: #2e4066;
+      --wonkyung: #ff8aad;
+      --wonkyung-bg: #361d26;
+      --wonkyung-line: #5d2c3d;
+      --earn: #63d19f;
+      --earn-bg: #162e23;
+      --steal: #fbbf24;
+      --steal-bg: #2e2412;
+      --steal-line: #5c451d;
+      --danger: #ff7b6b;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+    line-height: 1.15;
+  }
+
+  .brand-text .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 16px;
+    min-height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn:active { transform: scale(0.96); }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--steal);
+    color: #fff;
+  }
+
+  .preview-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--steal-bg);
+    border: 1px solid var(--steal-line);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .preview-note b { color: var(--steal); }
+
+  /* Split Board */
+  .board {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 760px) {
+    .board {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .panel.jaeeun { border-color: var(--jaeeun-line); }
+  .panel.wonkyung { border-color: var(--wonkyung-line); }
+
+  .score-card {
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .jaeeun .score-card { background: var(--jaeeun-bg); }
+  .wonkyung .score-card { background: var(--wonkyung-bg); }
+
+  .player-meta .name {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 22px;
+    line-height: 1.1;
+  }
+
+  .jaeeun .player-meta .name { color: var(--jaeeun); }
+  .wonkyung .player-meta .name { color: var(--wonkyung); }
+
+  .player-meta .stat {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .points-num {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+
+  .jaeeun .points-num { color: var(--jaeeun); }
+  .wonkyung .points-num { color: var(--wonkyung); }
+  .points-num.negative { color: var(--danger) !important; }
+  .points-num small { font-size: 18px; font-weight: 700; }
+
+  .progress-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.28s ease;
+  }
+
+  .jaeeun .progress-fill { background: var(--jaeeun); }
+  .wonkyung .progress-fill { background: var(--wonkyung); }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .sec-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sec-title.earn { color: var(--earn); }
+  .sec-title.steal { color: var(--steal); }
+
+  .mission-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mission-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px;
+    min-height: 54px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    width: 100%;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .mission-item:active { transform: scale(0.98); }
+
+  .mission-item.done {
+    background: var(--earn-bg);
+    border-color: rgba(31, 122, 83, 0.35);
+  }
+
+  .mission-item.pending {
+    background: var(--steal-bg);
+    border-color: var(--steal-line);
+  }
+
+  .mission-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .check-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: transparent;
+    transition: all 0.15s ease;
+  }
+
+  .mission-item.done .check-box {
+    background: var(--earn);
+    border-color: var(--earn);
+    color: #fff;
+  }
+
+  .mission-text {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+
+  .mission-item.done .mission-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .pill {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill.earn { background: var(--earn-bg); color: var(--earn); }
+  .pill.steal { background: var(--steal-bg); color: var(--steal); border: 1px solid var(--steal-line); }
+  .pill.wait { background: var(--steal); color: #fff; }
+
+  .steal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+  }
+
+  .steal-row.pending {
+    background: var(--steal-bg);
+    border-color: var(--steal-line);
+  }
+
+  .steal-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-steal { background: var(--steal); color: #fff; }
+  .btn-jaeeun { background: var(--jaeeun); color: #fff; }
+  .btn-wonkyung { background: var(--wonkyung); color: #fff; }
+  .btn-earn { background: var(--earn); color: #fff; }
+  .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 8px 12px; min-height: 40px; font-size: 13px; }
+
+  .add-form {
+    display: grid;
+    grid-template-columns: 1fr 78px auto;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .input, .select {
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    min-width: 0;
+  }
+
+  /* Shop */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 700px) {
+    .shop-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1020px) {
+    .shop-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .shop-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shop-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .shop-title {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .shop-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .shop-price {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--steal);
+    white-space: nowrap;
+  }
+
+  .shop-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* History */
+  .card-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-box h2 {
+    margin: 0;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .log-row .time {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .empty {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    padding: 18px 8px;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Modal (Telegram Preview & Confirm) */
+  .modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-back.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tg-bubble {
+    background: #1d2733;
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .tg-head {
+    font-size: 12px;
+    color: #79b8ff;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .tg-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #1f1d1a;
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Floating Action Button */
+  .fab {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    border: none;
+    background: var(--earn);
+    color: #fff;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(31, 122, 83, 0.38);
+    cursor: pointer;
+    z-index: 40;
+    transition: transform 0.14s ease, box-shadow 0.15s ease;
+  }
+
+  .fab:active {
+    transform: scale(0.92);
+    box-shadow: 0 4px 14px rgba(31, 122, 83, 0.32);
+  }
+
+  .timer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--steal);
+    background: var(--steal-bg);
+    border: 1px solid var(--steal-line);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-top: 4px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 36px;
+    transition: all 0.12s ease;
+  }
+
+  .chip-btn:active { transform: scale(0.95); }
+  .chip-btn.active {
+    background: var(--earn);
+    color: #fff;
+    border-color: var(--earn);
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .seg-group.three {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .seg-btn {
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 10px 8px;
+    min-height: 44px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--text);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .seg-btn.active.earn { color: var(--earn); border-color: var(--earn); background: var(--earn-bg); }
+  .seg-btn.active.steal { color: var(--steal); border-color: var(--steal); background: var(--steal-bg); }
+  .seg-btn.active.jaeeun { color: var(--jaeeun); border-color: var(--jaeeun); background: var(--jaeeun-bg); }
+  .seg-btn.active.wonkyung { color: var(--wonkyung); border-color: var(--wonkyung); background: var(--wonkyung-bg); }
+
+  .check-callout {
+    background: var(--steal-bg);
+    border: 1px solid var(--steal-line);
+    border-radius: 14px;
+    padding: 14px 15px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+    word-break: keep-all;
+  }
+
+  .timer-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .timer-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .timer-num {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--steal);
+    line-height: 1;
+  }
+
+  .timer-num.ready { color: var(--earn); }
+
+  .timer-bar {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--steal);
+    transition: width 0.25s linear, background 0.2s ease;
+  }
+
+  .timer-fill.ready { background: var(--earn); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="_platform/pictures/trophy.png" alt="">
+      <div class="brand-text">
+        <h1>우리 부부 미션보드</h1>
+        <div class="sub" id="todayLabel">가로 태블릿용 1차 시안</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="board">미션 보드</button>
+      <button class="tab-btn" data-tab="shop">보상 상점</button>
+      <button class="tab-btn" data-tab="history">
+        기록·대기함
+        <span class="badge hidden" id="pendingBadge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="preview-note">
+    <span><b>1차 시안 안내</b> · <b>+ 버튼</b>으로 미션을 추가하고, 타이머는 필요한 미션만 설정해요.</span>
+    <button class="btn btn-ghost btn-sm" id="resetTodayBtn">오늘 체크 초기화</button>
+  </div>
+
+  <!-- TAB 1: SPLIT BOARD -->
+  <section id="tab-board" class="board"></section>
+
+  <!-- TAB 2: REWARD SHOP -->
+  <section id="tab-shop" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+    <div class="shop-grid" id="shopGrid"></div>
+    <div class="card-box">
+      <h2>새 보상 추가</h2>
+      <form id="addRewardForm" style="display:grid; grid-template-columns:1fr 110px auto; gap:8px;">
+        <input class="input" id="rewardTitle" placeholder="예: 주말 반나절 자유시간권" required>
+        <input class="input" id="rewardPrice" type="number" min="1" placeholder="포인트" required>
+        <button class="btn btn-earn" type="submit">추가</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- TAB 3: HISTORY & PENDING -->
+  <section id="tab-history" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+    <div class="card-box">
+      <h2>수락 대기 중인 포인트 뺏기</h2>
+      <div id="pendingList"></div>
+    </div>
+    <div class="card-box">
+      <h2>최근 포인트 기록</h2>
+      <div id="logList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Telegram Approval Modal -->
+<div class="modal-back" id="tgModal">
+  <div class="modal">
+    <div class="tg-bubble">
+      <div class="tg-head">Telegram · 우리 부부 미션봇 (미리보기)</div>
+      <div id="tgMsg"></div>
+      <div class="tg-btns">
+        <button class="btn btn-earn" id="tgAcceptBtn">수락</button>
+        <button class="btn btn-danger" id="tgRejectBtn">거절</button>
+      </div>
+    </div>
+    <div style="font-size:12px; color:var(--muted); text-align:center;">
+      실제 연동 시 상대방 아이폰 푸시로 뜨고, 누르면 태블릿에서 바로 이전됩니다.
+    </div>
+    <button class="btn btn-ghost" id="tgCloseBtn">나중에 처리 (대기함에 보관)</button>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-back" id="confirmModal">
+  <div class="modal">
+    <div style="font-size:17px; font-weight:800;" id="confirmTitle">확인</div>
+    <div style="font-size:14px; color:var(--muted); line-height:1.5;" id="confirmBody"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="btn btn-ghost" id="confirmCancel">취소</button>
+      <button class="btn btn-danger" id="confirmOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 30s Re-check Modal -->
+<div class="modal-back" id="checkModal">
+  <div class="modal">
+    <div>
+      <div style="font-size:18px; font-weight:800; line-height:1.3;" id="checkTitle">👀 잠깐! 다시 한 번 확인해요</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:4px;" id="checkSub"></div>
+    </div>
+    <div class="check-callout" id="checkBody"></div>
+    <div class="timer-wrap">
+      <div class="timer-row">
+        <span id="checkStatus">직접 확인하고 오는 동안 기다려 주세요</span>
+        <span class="timer-num" id="checkCountdown">30초</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="checkFill" style="width:0%;"></div></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px;">
+      <button class="btn btn-ghost" id="checkCancelBtn">취소</button>
+      <button class="btn btn-earn" id="checkConfirmBtn" disabled>확인 중 (30초)</button>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="fabAddMission" type="button" aria-label="미션 추가">+</button>
+
+<!-- Add Mission Modal -->
+<div class="modal-back" id="addMissionModal">
+  <div class="modal" style="max-width:440px;">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="font-size:18px; font-weight:800;">새 미션 추가</div>
+      <button class="btn btn-ghost btn-sm" id="addModalClose" type="button" style="min-height:36px; padding:4px 10px;">닫기</button>
+    </div>
+    <form id="addMissionForm" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="field-group">
+        <div class="field-label">미션 종류</div>
+        <div class="seg-group" id="kindSeg">
+          <button type="button" class="seg-btn earn active" data-kind="earn">💰 일일 미션</button>
+          <button type="button" class="seg-btn steal" data-kind="steal">⚡ 공통 뺏기</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="targetGroup">
+        <div class="field-label">대상</div>
+        <div class="seg-group three" id="targetSeg">
+          <button type="button" class="seg-btn active" data-target="both">둘 다</button>
+          <button type="button" class="seg-btn jaeeun" data-target="jaeeun">재은</button>
+          <button type="button" class="seg-btn wonkyung" data-target="wonkyung">은경</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">미션 이름</div>
+        <input class="input" id="newMissionTitle" placeholder="예: 밤에 샤워하고 수건 정리하기" required>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="field-group">
+          <div class="field-label">포인트 (P)</div>
+          <input class="input" id="newMissionPts" type="number" min="1" value="10" required>
+        </div>
+        <div class="field-group" id="timerSecGroup">
+          <div class="field-label">타이머 (초 · 선택)</div>
+          <input class="input" id="newMissionTimer" type="number" min="0" max="600" placeholder="없음 (바로 체크)">
+        </div>
+      </div>
+
+      <div class="field-group" id="timerPresetsGroup">
+        <div class="chip-row">
+          <button type="button" class="chip-btn active" data-sec="">타이머 없음</button>
+          <button type="button" class="chip-btn" data-sec="10">10초</button>
+          <button type="button" class="chip-btn" data-sec="30">30초</button>
+          <button type="button" class="chip-btn" data-sec="60">60초</button>
+        </div>
+      </div>
+
+      <div class="field-group hidden" id="checkNoteGroup">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="field-label">확인 안내 문구 (자동 추천 · 수정 가능)</div>
+          <button type="button" class="chip-btn" id="autoGenNoteBtn" style="min-height:30px; padding:3px 10px;">✨ 자동 생성</button>
+        </div>
+        <textarea class="input" id="newMissionNote" rows="2" placeholder="미션 이름에 맞춰 자동으로 채워져요" style="padding:10px 12px; resize:none; line-height:1.45;"></textarea>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1.5fr; gap:8px; margin-top:4px;">
+        <button class="btn btn-ghost" type="button" id="addModalCancel">취소</button>
+        <button class="btn btn-earn" type="submit">미션 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const GOAL_SHOP = 10000;
+  const RECHECK_SECONDS = 30;
+  const DEFAULT_RECHECK_NOTE = "빠진 것 없이 깔끔하게 정리됐는지 직접 가서 한 번 더 확인하고 오세요!";
+  const STARTER_CHECK_NOTES = {
+    e_j1: "화장실에 가서 정리했는지 다시 한 번 확인하고, 머리 말린 곳에 가서 수건이나 다른 물건 없이 잘 정리했는지 확인하고 오세요!",
+    e_w1: "화장실에 가서 정리했는지 다시 한 번 확인하고, 머리 말린 곳에 가서 수건이나 다른 물건 없이 잘 정리했는지 확인하고 오세요!",
+    e_j2: "젖병·식기에 물기나 남은 부품이 없는지, 싱크대 주변까지 깔끔한지 한 번 더 확인하고 오세요!",
+    e_j3: "물과 함께 빠진 영양제 없이 제대로 챙겨 먹었는지 한 번 더 확인하고 오세요!",
+    e_w2: "스트레칭·운동을 마친 뒤 매트나 소도구도 제자리에 정리했는지 확인하고 오세요!",
+    e_w3: "물과 함께 빠진 영양제 없이 제대로 챙겨 먹었는지 한 번 더 확인하고 오세요!"
+  };
+
+  const DEFAULT_DATA = {
+    points: { jaeeun: 120, wonkyung: 120 },
+    earnMissions: {
+      jaeeun: [
+        { id: "e_j1", title: "밤에 샤워하고 수건·속옷 정리하고 자기", pts: 10, done: false, timerSec: 30, checkNote: STARTER_CHECK_NOTES.e_j1 },
+        { id: "e_j2", title: "한이 젖병·식기 정리 마무리", pts: 10, done: false, timerSec: 0 },
+        { id: "e_j3", title: "영양제·물 챙겨 먹기", pts: 5, done: false, timerSec: 0 }
+      ],
+      wonkyung: [
+        { id: "e_w1", title: "밤에 샤워하고 수건·속옷 정리하고 자기", pts: 10, done: false, timerSec: 30, checkNote: STARTER_CHECK_NOTES.e_w1 },
+        { id: "e_w2", title: "스트레칭·가벼운 운동 10분", pts: 10, done: false, timerSec: 0 },
+        { id: "e_w3", title: "영양제·물 챙겨 먹기", pts: 5, done: false, timerSec: 0 }
+      ]
+    },
+    stealMissions: [
+      { id: "s_1", title: "설거지하기", pts: 5 },
+      { id: "s_2", title: "빨래 돌리고 개기", pts: 10 },
+      { id: "s_3", title: "쓰레기·분리수거 버리기", pts: 10 },
+      { id: "s_4", title: "한이 목욕·잠자리 정리 대신하기", pts: 15 }
+    ],
+    rewards: [
+      { id: "r_1", title: "사고 싶은 거 하나 사기", desc: "30만원 미만", price: 10000 },
+      { id: "r_2", title: "주말 반나절 자유시간권", desc: "눈치 없이 푹 쉬기", price: 1500 },
+      { id: "r_3", title: "어깨·등 마사지 20분", desc: "오늘 밤 바로 사용", price: 300 },
+      { id: "r_4", title: "오늘 저녁 메뉴 결정권", desc: "무조건 따르기", price: 200 },
+      { id: "r_5", title: "야식·커피 심부름권", desc: "배달 또는 사오기", price: 150 }
+    ],
+    pending: [],
+    logs: []
+  };
+
+  const names = { jaeeun: "재은", wonkyung: "은경" };
+  const otherOf = (k) => (k === "jaeeun" ? "wonkyung" : "jaeeun");
+
+  function loadKey(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  }
+  function saveKey(k, v) {
+    localStorage.setItem(k, JSON.stringify(v));
+  }
+
+  let points = loadKey("cm_points", DEFAULT_DATA.points);
+  let earnMissions = loadKey("cm_earn_missions", DEFAULT_DATA.earnMissions);
+  let stealMissions = loadKey("cm_steal_missions", DEFAULT_DATA.stealMissions);
+  let rewards = loadKey("cm_rewards", DEFAULT_DATA.rewards);
+  let pending = loadKey("cm_pending", DEFAULT_DATA.pending);
+  let logs = loadKey("cm_logs", DEFAULT_DATA.logs);
+
+  let currentModalReqId = null;
+
+  function nowText() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+  }
+
+  const today = new Date();
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  document.getElementById("todayLabel").textContent =
+    `${today.getFullYear()}.${today.getMonth() + 1}.${today.getDate()}(${days[today.getDay()]}) · 가로 태블릿 시안`;
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  function addLog(text, deltaLabel) {
+    logs.unshift({ id: "l_" + Date.now(), text, deltaLabel, time: nowText() });
+    if (logs.length > 40) logs = logs.slice(0, 40);
+    saveKey("cm_logs", logs);
+  }
+
+  function getMissionTimerSec(mission) {
+    if (typeof mission.timerSec === "number") return Math.max(0, mission.timerSec);
+    if (mission.id === "e_j1" || mission.id === "e_w1") return RECHECK_SECONDS;
+    return 0;
+  }
+
+  // Add Mission FAB + Modal
+  let modalKind = "earn";
+  let modalTarget = "both";
+
+  const addModal = document.getElementById("addMissionModal");
+  const titleInput = document.getElementById("newMissionTitle");
+  const timerInput = document.getElementById("newMissionTimer");
+  const noteInput = document.getElementById("newMissionNote");
+  const checkNoteGroup = document.getElementById("checkNoteGroup");
+  let noteManuallyEdited = false;
+
+  const AUTO_CHECK_RULES = [
+    { match: /샤워|머리|드라이|욕실/, text: "화장실에 가서 정리했는지 다시 한 번 확인하고, 머리 말린 곳에 수건이나 다른 물건 없이 잘 정리됐는지 확인하고 오세요!" },
+    { match: /화장실|변기|세면대|배수구/, text: "변기·세면대 주변 물기와 거품이 남지 않았는지, 휴지·수건도 제자리에 있는지 다시 한 번 확인하고 오세요!" },
+    { match: /설거지|싱크대|그릇|식기/, text: "식기세제 거품이나 남은 그릇이 없는지, 싱크대 거름망과 주변 물기까지 깔끔한지 확인하고 오세요!" },
+    { match: /젖병|소독|이유식/, text: "젖병·식기에 물기나 빠진 부품이 없는지, 소독기 버튼과 조리대 정리까지 끝났는지 한 번 더 확인하고 오세요!" },
+    { match: /빨래|세탁|건조|수건|옷/, text: "세탁기·건조기에 남은 옷감이 없는지, 갠 빨래와 수건을 제자리에 정리했는지 확인하고 오세요!" },
+    { match: /쓰레기|분리수거|음식물|봉투/, text: "버릴 봉투를 빠짐없이 내놨는지, 빈 통에 새 봉투를 끼워 뒀는지까지 한 번 더 확인하고 오세요!" },
+    { match: /청소|청소기|물걸레|먼지|바닥|거실/, text: "소파 밑이나 구석에 남은 먼지가 없는지, 청소 도구도 제자리에 정리됐는지 다시 확인하고 오세요!" },
+    { match: /영양제|비타민|유산균|약/, text: "물과 함께 빠진 약·영양제 없이 제대로 챙겨 먹었는지, 뚜껑도 잘 닫았는지 확인하고 오세요!" },
+    { match: /운동|스트레칭|헬스|요가|산책/, text: "목표 시간대로 마쳤는지, 사용한 매트나 소도구·물병도 깔끔하게 치웠는지 확인하고 오세요!" },
+    { match: /양치|칫솔|치실|세수|스킨/, text: "양치·세안 뒤 세면대 물기와 거품을 헹궜는지, 칫솔과 수건을 제자리에 뒀는지 확인하고 오세요!" },
+    { match: /가스|불|전원|창문|문단속|잠금|마감/, text: "가스·전기 스위치와 창문·현관 잠금 상태가 안전한지 직접 한 번 더 확인하고 오세요!" },
+    { match: /이불|침구|침대|방 정리|책상/, text: "이불·베개가 단정히 정리됐는지, 바닥이나 침대 주변에 어지러진 물건이 없는지 확인하고 오세요!" },
+    { match: /충전|배터리|폰|태블릿/, text: "충전 케이블이 제대로 꽂혀 불이 들어오는지, 잠자기 전 위치에 잘 뒀는지 확인하고 오세요!" },
+    { match: /한이|기저귀|목욕|수유|잠/, text: "한이 주변 위험한 물건은 없는지, 쓴 용품과 기저귀 정리까지 끝났는지 한 번 더 확인하고 오세요!" }
+  ];
+
+  function generateCheckNote(title) {
+    const t = (title || "").trim();
+    if (!t) return DEFAULT_RECHECK_NOTE;
+    for (const rule of AUTO_CHECK_RULES) {
+      if (rule.match.test(t)) return rule.text;
+    }
+    return `‘${t}’ 빠진 부분이나 어지러진 물건은 없는지 직접 가서 한 번 더 확인하고 오세요!`;
+  }
+
+  function maybeAutoFillNote(force) {
+    const secVal = parseInt(timerInput.value, 10) || 0;
+    if (modalKind !== "earn" || secVal <= 0) return;
+    if (force || !noteManuallyEdited) {
+      noteInput.value = generateCheckNote(titleInput.value);
+      if (force) {
+        noteManuallyEdited = false;
+        showToast("추천 확인 문구를 채웠어요!");
+      }
+    }
+  }
+
+  function syncModalFields() {
+    const isEarn = modalKind === "earn";
+    document.getElementById("targetGroup").classList.toggle("hidden", !isEarn);
+    document.getElementById("timerSecGroup").classList.toggle("hidden", !isEarn);
+    document.getElementById("timerPresetsGroup").classList.toggle("hidden", !isEarn);
+    const secVal = parseInt(timerInput.value, 10) || 0;
+    const showNote = isEarn && secVal > 0;
+    checkNoteGroup.classList.toggle("hidden", !showNote);
+    if (showNote) maybeAutoFillNote(false);
+  }
+
+  function syncTimerChips() {
+    const raw = timerInput.value.trim();
+    document.querySelectorAll("#timerPresetsGroup .chip-btn").forEach((b) => {
+      const match = (raw === "" && b.dataset.sec === "") || (raw !== "" && b.dataset.sec === String(parseInt(raw, 10) || ""));
+      b.classList.toggle("active", match);
+    });
+    syncModalFields();
+  }
+
+  function openAddMissionModal() {
+    document.getElementById("addMissionForm").reset();
+    document.getElementById("newMissionPts").value = 10;
+    timerInput.value = "";
+    noteInput.value = "";
+    noteManuallyEdited = false;
+    modalKind = "earn";
+    modalTarget = "both";
+    document.querySelectorAll("#kindSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.kind === "earn"));
+    document.querySelectorAll("#targetSeg .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.target === "both"));
+    syncTimerChips();
+    addModal.classList.add("open");
+  }
+
+  function closeAddMissionModal() {
+    addModal.classList.remove("open");
+  }
+
+  document.getElementById("fabAddMission").addEventListener("click", openAddMissionModal);
+  document.getElementById("addModalClose").addEventListener("click", closeAddMissionModal);
+  document.getElementById("addModalCancel").addEventListener("click", closeAddMissionModal);
+  document.getElementById("autoGenNoteBtn").addEventListener("click", () => maybeAutoFillNote(true));
+  titleInput.addEventListener("input", () => maybeAutoFillNote(false));
+  noteInput.addEventListener("input", () => {
+    noteManuallyEdited = noteInput.value.trim().length > 0;
+  });
+
+  document.querySelectorAll("#kindSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      modalKind = btn.dataset.kind;
+      document.querySelectorAll("#kindSeg .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      syncModalFields();
+    });
+  });
+
+  document.querySelectorAll("#targetSeg .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      modalTarget = btn.dataset.target;
+      document.querySelectorAll("#targetSeg .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  document.querySelectorAll("#timerPresetsGroup .chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      timerInput.value = btn.dataset.sec;
+      syncTimerChips();
+    });
+  });
+
+  timerInput.addEventListener("input", syncTimerChips);
+
+  document.getElementById("addMissionForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("newMissionTitle").value.trim();
+    const pts = Math.max(1, parseInt(document.getElementById("newMissionPts").value, 10) || 10);
+    if (!title) return;
+
+    if (modalKind === "steal") {
+      stealMissions.push({ id: "s_" + Date.now(), title, pts });
+      saveKey("cm_steal_missions", stealMissions);
+      showToast(`공통 뺏기 미션 "${title}" 추가 완료!`);
+    } else {
+      const timerSec = Math.max(0, Math.min(600, parseInt(timerInput.value, 10) || 0));
+      const checkNote = document.getElementById("newMissionNote").value.trim();
+      const ts = Date.now();
+      const buildItem = (id) => {
+        const item = { id, title, pts, done: false, timerSec };
+        if (timerSec > 0 && checkNote) item.checkNote = checkNote;
+        return item;
+      };
+      if (modalTarget === "both") {
+        earnMissions.jaeeun.push(buildItem("e_j_" + ts));
+        earnMissions.wonkyung.push(buildItem("e_w_" + ts));
+        showToast(`"${title}" 둘 다 추가${timerSec > 0 ? ` (${timerSec}초)` : ""}!`);
+      } else {
+        earnMissions[modalTarget].push(buildItem(`e_${modalTarget[0]}_` + ts));
+        showToast(`${names[modalTarget]} "${title}" 추가${timerSec > 0 ? ` (${timerSec}초)` : ""}!`);
+      }
+      saveKey("cm_earn_missions", earnMissions);
+    }
+
+    closeAddMissionModal();
+    renderAll();
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const t = btn.dataset.tab;
+      document.getElementById("tab-board").classList.toggle("hidden", t !== "board");
+      document.getElementById("fabAddMission").classList.toggle("hidden", t !== "board");
+      document.getElementById("tab-shop").classList.toggle("hidden", t !== "shop");
+      document.getElementById("tab-history").classList.toggle("hidden", t !== "history");
+      renderAll();
+    });
+  });
+
+  function renderBoard() {
+    const board = document.getElementById("tab-board");
+    board.innerHTML = "";
+
+    ["jaeeun", "wonkyung"].forEach((who) => {
+      const opp = otherOf(who);
+      const list = earnMissions[who] || [];
+      const doneCount = list.filter((m) => m.done).length;
+      const pct = Math.max(0, Math.min(100, (points[who] / GOAL_SHOP) * 100));
+
+      const panel = document.createElement("div");
+      panel.className = `panel ${who}`;
+
+      panel.innerHTML = `
+        <div class="score-card">
+          <div class="player-meta">
+            <div class="name">${names[who]}</div>
+            <div class="stat">오늘 미션 ${doneCount} / ${list.length} 완료${points[who] < 0 ? " · 마이너스 빚 상태!" : ""}</div>
+          </div>
+          <div class="points-num ${points[who] < 0 ? "negative" : ""}">${points[who].toLocaleString()}<small>P</small></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>10,000P 목표(30만원 미만 사고 싶은 거)</span>
+            <span>${pct.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-title earn">💰 포인트 벌기 · 내 일일 미션</div>
+        </div>
+        <div class="mission-list" id="earn-${who}"></div>
+
+        <div class="sec-head" style="margin-top:6px;">
+          <div class="sec-title steal">⚡ 포인트 뺏기 · 공통 할 일 대신하기</div>
+        </div>
+        <div class="mission-list" id="steal-${who}"></div>
+      `;
+
+      board.appendChild(panel);
+
+      // Earn items
+      const earnBox = panel.querySelector(`#earn-${who}`);
+      list.forEach((m) => {
+        const timerSec = getMissionTimerSec(m);
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = `mission-item ${m.done ? "done" : ""}`;
+        item.innerHTML = `
+          <div class="mission-left">
+            <div class="check-box">✓</div>
+            <div style="min-width:0;">
+              <div class="mission-text">${escapeHtml(m.title)}</div>
+              ${timerSec > 0 ? `<span class="timer-chip">⏱ ${timerSec}초 확인</span>` : ""}
+            </div>
+          </div>
+          <span class="pill earn">+${m.pts}P</span>
+        `;
+        item.addEventListener("click", () => {
+          if (m.done) {
+            m.done = false;
+            points[who] -= m.pts;
+            saveKey("cm_earn_missions", earnMissions);
+            saveKey("cm_points", points);
+            addLog(`${names[who]} · ${m.title} 취소`, `-${m.pts}P`);
+            showToast(`${names[who]} 체크 취소`);
+            renderAll();
+          } else if (timerSec > 0) {
+            openCheckModal(who, m, timerSec);
+          } else {
+            m.done = true;
+            points[who] += m.pts;
+            saveKey("cm_earn_missions", earnMissions);
+            saveKey("cm_points", points);
+            addLog(`${names[who]} · ${m.title} 완료`, `+${m.pts}P`);
+            showToast(`${names[who]} +${m.pts}P 적립!`);
+            renderAll();
+          }
+        });
+        earnBox.appendChild(item);
+      });
+
+      // Steal items
+      const stealBox = panel.querySelector(`#steal-${who}`);
+      stealMissions.forEach((s) => {
+        const waitReq = pending.find((p) => p.from === who && p.stealId === s.id);
+        const row = document.createElement("div");
+        row.className = `steal-row ${waitReq ? "pending" : ""}`;
+        row.innerHTML = `
+          <div class="mission-text" style="flex:1; min-width:0;">
+            ${escapeHtml(s.title)}
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+              ${names[opp]} → ${names[who]} <b>${s.pts}P</b>
+            </div>
+          </div>
+          <div class="steal-actions">
+            ${waitReq
+              ? `<button class="btn btn-steal btn-sm" data-open-req="${waitReq.id}">수락 대기</button>`
+              : `<button class="btn btn-ghost btn-sm" data-req-steal="${s.id}" data-who="${who}">뺏기 요청</button>`
+            }
+          </div>
+        `;
+        stealBox.appendChild(row);
+      });
+    });
+
+    // Wire steal buttons
+    board.querySelectorAll("[data-req-steal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const who = btn.dataset.who;
+        const opp = otherOf(who);
+        const s = stealMissions.find((x) => x.id === btn.dataset.reqSteal);
+        if (!s) return;
+        const req = {
+          id: "req_" + Date.now(),
+          stealId: s.id,
+          title: s.title,
+          pts: s.pts,
+          from: who,
+          target: opp,
+          time: nowText()
+        };
+        pending.unshift(req);
+        saveKey("cm_pending", pending);
+        renderAll();
+        openTgModal(req.id);
+      });
+    });
+
+    board.querySelectorAll("[data-open-req]").forEach((btn) => {
+      btn.addEventListener("click", () => openTgModal(btn.dataset.openReq));
+    });
+  }
+
+  function renderShop() {
+    const grid = document.getElementById("shopGrid");
+    grid.innerHTML = "";
+    rewards.forEach((r) => {
+      const card = document.createElement("div");
+      card.className = "shop-card";
+      card.innerHTML = `
+        <div class="shop-top">
+          <div>
+            <div class="shop-title">${escapeHtml(r.title)}</div>
+            <div class="shop-desc">${escapeHtml(r.desc || "")}</div>
+          </div>
+          <div class="shop-price">${r.price.toLocaleString()}P</div>
+        </div>
+        <div class="shop-btns">
+          <button class="btn btn-jaeeun btn-sm" ${points.jaeeun < r.price ? "disabled" : ""} data-buy="${r.id}" data-who="jaeeun">재은 사용</button>
+          <button class="btn btn-wonkyung btn-sm" ${points.wonkyung < r.price ? "disabled" : ""} data-buy="${r.id}" data-who="wonkyung">은경 사용</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll("[data-buy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const who = btn.dataset.who;
+        const r = rewards.find((x) => x.id === btn.dataset.buy);
+        if (!r || points[who] < r.price) return;
+        points[who] -= r.price;
+        saveKey("cm_points", points);
+        addLog(`${names[who]} 보상 사용 · ${r.title}`, `-${r.price.toLocaleString()}P`);
+        showToast(`${names[who]}님 "${r.title}" 사용 완료!`);
+        renderAll();
+      });
+    });
+  }
+
+  document.getElementById("addRewardForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("rewardTitle").value.trim();
+    const price = Math.max(1, parseInt(document.getElementById("rewardPrice").value, 10) || 100);
+    if (!title) return;
+    rewards.push({ id: "r_" + Date.now(), title, desc: "직접 추가한 보상", price });
+    saveKey("cm_rewards", rewards);
+    e.target.reset();
+    showToast("보상이 상점에 추가됐어요!");
+    renderAll();
+  });
+
+  function renderHistory() {
+    const pBox = document.getElementById("pendingList");
+    if (!pending.length) {
+      pBox.innerHTML = `<div class="empty">수락 대기 중인 포인트 뺏기 요청이 없어요.</div>`;
+    } else {
+      pBox.innerHTML = "";
+      pending.forEach((req) => {
+        const row = document.createElement("div");
+        row.className = "log-row";
+        row.innerHTML = `
+          <div>
+            <b>${names[req.from]}</b>님이 ‘${escapeHtml(req.title)}’ 대신 함 (${names[req.target]} → ${names[req.from]} <b>${req.pts}P</b>)
+            <div class="time">${req.time} · ${names[req.target]}님 수락 대기 중</div>
+          </div>
+          <button class="btn btn-steal btn-sm" data-open-req="${req.id}">알림 보기</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => openTgModal(req.id));
+        pBox.appendChild(row);
+      });
+    }
+
+    const lBox = document.getElementById("logList");
+    if (!logs.length) {
+      lBox.innerHTML = `<div class="empty">아직 포인트 기록이 없어요. 미션을 눌러 보세요!</div>`;
+    } else {
+      lBox.innerHTML = "";
+      logs.forEach((l) => {
+        const row = document.createElement("div");
+        row.className = "log-row";
+        row.innerHTML = `
+          <div>
+            ${escapeHtml(l.text)}
+            <div class="time">${l.time}</div>
+          </div>
+          <b>${escapeHtml(l.deltaLabel)}</b>
+        `;
+        lBox.appendChild(row);
+      });
+    }
+  }
+
+  function renderBadge() {
+    const badge = document.getElementById("pendingBadge");
+    if (pending.length > 0) {
+      badge.textContent = pending.length;
+      badge.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+    }
+  }
+
+  function openTgModal(reqId) {
+    const req = pending.find((p) => p.id === reqId);
+    if (!req) return;
+    currentModalReqId = reqId;
+    document.getElementById("tgMsg").innerHTML =
+      `<b>⚡ 포인트 뺏기 요청</b><br>` +
+      `${names[req.from]}님이 <b>‘${escapeHtml(req.title)}’</b>를 대신했어요!<br>` +
+      `${names[req.target]} → ${names[req.from]} <b>${req.pts}P</b> 넘길까요?`;
+    document.getElementById("tgModal").classList.add("open");
+  }
+
+  document.getElementById("tgCloseBtn").addEventListener("click", () => {
+    document.getElementById("tgModal").classList.remove("open");
+  });
+
+  document.getElementById("tgAcceptBtn").addEventListener("click", () => {
+    const idx = pending.findIndex((p) => p.id === currentModalReqId);
+    if (idx === -1) return;
+    const req = pending[idx];
+    pending.splice(idx, 1);
+    const taken = req.pts;
+    points[req.target] -= taken;
+    points[req.from] += taken;
+    saveKey("cm_pending", pending);
+    saveKey("cm_points", points);
+    addLog(`⚡ 뺏기 수락 · ${req.title} (${names[req.target]} → ${names[req.from]})`, `${taken}P 이동`);
+    document.getElementById("tgModal").classList.remove("open");
+    showToast(`${names[req.target]} → ${names[req.from]} ${taken}P 이동 완료!`);
+    renderAll();
+  });
+
+  document.getElementById("tgRejectBtn").addEventListener("click", () => {
+    const idx = pending.findIndex((p) => p.id === currentModalReqId);
+    if (idx === -1) return;
+    const req = pending[idx];
+    pending.splice(idx, 1);
+    saveKey("cm_pending", pending);
+    addLog(`뺏기 거절 · ${req.title} (${names[req.target]}님 거절)`, "0P");
+    document.getElementById("tgModal").classList.remove("open");
+    showToast("요청이 거절됐어요.");
+    renderAll();
+  });
+
+  // 30s re-check modal logic
+  let checkTimer = null;
+  let pendingCheckTarget = null;
+
+  function closeCheckModal() {
+    if (checkTimer) {
+      clearInterval(checkTimer);
+      checkTimer = null;
+    }
+    pendingCheckTarget = null;
+    document.getElementById("checkModal").classList.remove("open");
+  }
+
+  function openCheckModal(who, mission, durationSec) {
+    closeCheckModal();
+    const totalSec = Math.max(1, durationSec || RECHECK_SECONDS);
+    pendingCheckTarget = { who, mission };
+    const note = mission.checkNote || STARTER_CHECK_NOTES[mission.id] || DEFAULT_RECHECK_NOTE;
+
+    document.getElementById("checkSub").textContent = `${names[who]} · ${mission.title} (+${mission.pts}P)`;
+    document.getElementById("checkBody").textContent = note;
+
+    const countdownEl = document.getElementById("checkCountdown");
+    const statusEl = document.getElementById("checkStatus");
+    const fillEl = document.getElementById("checkFill");
+    const okBtn = document.getElementById("checkConfirmBtn");
+
+    let left = totalSec;
+    countdownEl.textContent = `${left}초`;
+    countdownEl.classList.remove("ready");
+    fillEl.style.width = "0%";
+    fillEl.classList.remove("ready");
+    statusEl.textContent = "직접 확인하고 오는 동안 기다려 주세요";
+    okBtn.disabled = true;
+    okBtn.textContent = `확인 중 (${left}초)`;
+
+    document.getElementById("checkModal").classList.add("open");
+
+    checkTimer = setInterval(() => {
+      left -= 1;
+      const pct = Math.min(100, ((totalSec - Math.max(0, left)) / totalSec) * 100);
+      fillEl.style.width = `${pct}%`;
+
+      if (left <= 0) {
+        clearInterval(checkTimer);
+        checkTimer = null;
+        countdownEl.textContent = "완료!";
+        countdownEl.classList.add("ready");
+        fillEl.classList.add("ready");
+        statusEl.textContent = "확인을 마치셨다면 아래 버튼을 눌러 주세요";
+        okBtn.disabled = false;
+        okBtn.textContent = `확인 완료 · +${mission.pts}P 받기`;
+      } else {
+        countdownEl.textContent = `${left}초`;
+        okBtn.textContent = `확인 중 (${left}초)`;
+      }
+    }, 1000);
+  }
+
+  document.getElementById("checkCancelBtn").addEventListener("click", closeCheckModal);
+
+  document.getElementById("checkConfirmBtn").addEventListener("click", () => {
+    if (!pendingCheckTarget) return;
+    const { who, mission } = pendingCheckTarget;
+    closeCheckModal();
+    if (mission.done) return;
+    mission.done = true;
+    points[who] += mission.pts;
+    saveKey("cm_earn_missions", earnMissions);
+    saveKey("cm_points", points);
+    addLog(`${names[who]} · ${mission.title} 완료 (재확인)`, `+${mission.pts}P`);
+    showToast(`${names[who]} +${mission.pts}P 적립!`);
+    renderAll();
+  });
+
+  document.getElementById("resetTodayBtn").addEventListener("click", () => {
+    document.getElementById("confirmTitle").textContent = "오늘 미션 체크 초기화";
+    document.getElementById("confirmBody").textContent =
+      "누적 포인트와 기록은 그대로 두고, 재은·은경의 일일 미션 체크 표시만 내일용으로 초기화할까요?";
+    document.getElementById("confirmModal").classList.add("open");
+  });
+
+  document.getElementById("confirmCancel").addEventListener("click", () => {
+    document.getElementById("confirmModal").classList.remove("open");
+  });
+
+  document.getElementById("confirmOk").addEventListener("click", () => {
+    ["jaeeun", "wonkyung"].forEach((w) => {
+      (earnMissions[w] || []).forEach((m) => (m.done = false));
+    });
+    saveKey("cm_earn_missions", earnMissions);
+    document.getElementById("confirmModal").classList.remove("open");
+    showToast("오늘 미션 체크를 초기화했어요!");
+    renderAll();
+  });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function renderAll() {
+    renderBoard();
+    renderShop();
+    renderHistory();
+    renderBadge();
+  }
+
+  renderAll();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

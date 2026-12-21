@@ -1,0 +1,26 @@
+{
+  "name": "우리 부부 미션보드",
+  "short_name": "부부 미션보드",
+  "description": "재은·은경 부부의 태블릿 가로용 일일 미션, 포인트 뺏기 & 보상 상점 보드",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
