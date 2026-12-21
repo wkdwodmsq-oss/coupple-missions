@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>우리 부부 미션보드</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#f6f4ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1058,8 +1059,140 @@
       return v ? JSON.parse(v) : fallback;
     } catch { return fallback; }
   }
+  const SB_URL = "https://lssjkxjppzjnxwuinbuu.supabase.co";
+  const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxzc2preGpwcHpqbnh3dWluYnV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3ODUwNDUsImV4cCI6MjExMzM2MTA0NX0.VYZ5jahuRbRCIdWaC3pD61iCtVJBdSK18x0JVjx6ifE";
+  const TG_FN_URL = SB_URL + "/functions/v1/tg-bot";
+  const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_ANON) : null;
+  let applyingRemote = false;
+
   function saveKey(k, v) {
-    localStorage.setItem(k, JSON.stringify(v));
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    if (!applyingRemote && sb && (k === "cm_points" || k === "cm_earn_missions" || k === "cm_steal_missions" || k === "cm_rewards")) {
+      pushStateToCloud();
+    }
+  }
+
+  let pushTimer = null;
+  function pushStateToCloud() {
+    if (!sb) return;
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(async () => {
+      try {
+        await sb.from("cm_state").upsert({
+          id: "main",
+          points,
+          earn_missions: earnMissions,
+          steal_missions: stealMissions,
+          shop_items: rewards,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+      } catch (e) {}
+    }, 120);
+  }
+
+  function applyRemoteState(row) {
+    if (!row) return;
+    applyingRemote = true;
+    try {
+      if (row.points) {
+        points = { jaeeun: Number(row.points.jaeeun ?? 0), wonkyung: Number(row.points.wonkyung ?? 0) };
+        localStorage.setItem("cm_points", JSON.stringify(points));
+      }
+      if (row.earn_missions && (Array.isArray(row.earn_missions.jaeeun) || Array.isArray(row.earn_missions.wonkyung))) {
+        earnMissions = row.earn_missions;
+        localStorage.setItem("cm_earn_missions", JSON.stringify(earnMissions));
+      }
+      if (Array.isArray(row.steal_missions) && row.steal_missions.length > 0) {
+        stealMissions = row.steal_missions;
+        localStorage.setItem("cm_steal_missions", JSON.stringify(stealMissions));
+      }
+      if (Array.isArray(row.shop_items) && row.shop_items.length > 0) {
+        rewards = row.shop_items;
+        localStorage.setItem("cm_rewards", JSON.stringify(rewards));
+      }
+    } catch (e) {}
+    applyingRemote = false;
+    renderAll();
+  }
+
+  function mapPendingRow(r) {
+    const dt = r.created_at ? new Date(r.created_at) : new Date();
+    const hh = String(dt.getHours()).padStart(2, "0");
+    const mm = String(dt.getMinutes()).padStart(2, "0");
+    return {
+      id: r.id,
+      title: r.mission_name,
+      pts: Number(r.pts || 0),
+      from: r.requester,
+      target: r.target,
+      time: `${hh}:${mm}`
+    };
+  }
+
+  function mapHistoryRow(r) {
+    const dt = r.created_at ? new Date(r.created_at) : new Date();
+    const hh = String(dt.getHours()).padStart(2, "0");
+    const mm = String(dt.getMinutes()).padStart(2, "0");
+    const d = Number(r.delta || 0);
+    return {
+      id: r.id,
+      text: r.text,
+      deltaLabel: d === 0 ? "0P" : (d > 0 ? `+${d}P` : `${d}P`),
+      time: `${hh}:${mm}`
+    };
+  }
+
+  async function refreshPendingFromCloud() {
+    if (!sb) return;
+    const { data } = await sb.from("cm_pending").select("*").eq("status", "pending").order("created_at", { ascending: false });
+    if (Array.isArray(data)) {
+      pending = data.map(mapPendingRow);
+      localStorage.setItem("cm_pending", JSON.stringify(pending));
+      renderAll();
+    }
+  }
+
+  async function refreshHistoryFromCloud() {
+    if (!sb) return;
+    const { data } = await sb.from("cm_history").select("*").order("created_at", { ascending: false }).limit(30);
+    if (Array.isArray(data)) {
+      logs = data.map(mapHistoryRow);
+      localStorage.setItem("cm_logs", JSON.stringify(logs));
+      renderAll();
+    }
+  }
+
+  async function initCloudSync() {
+    if (!sb) return;
+    try {
+      const { data: stateRow } = await sb.from("cm_state").select("*").eq("id", "main").maybeSingle();
+      if (stateRow) {
+        applyRemoteState(stateRow);
+      } else {
+        await sb.from("cm_state").upsert({
+          id: "main",
+          points,
+          earn_missions: earnMissions,
+          steal_missions: stealMissions,
+          shop_items: rewards,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+      }
+      await refreshPendingFromCloud();
+      await refreshHistoryFromCloud();
+
+      sb.channel("cm-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "cm_state", filter: "id=eq.main" }, (payload) => {
+          if (payload && payload.new) applyRemoteState(payload.new);
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "cm_pending" }, () => {
+          refreshPendingFromCloud();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "cm_history" }, () => {
+          refreshHistoryFromCloud();
+        })
+        .subscribe();
+    } catch (e) {}
   }
 
   let points = loadKey("cm_points", DEFAULT_DATA.points);
@@ -1378,15 +1511,16 @@
       });
     });
 
-    // Wire steal buttons
+    // Wire steal buttons -> send real Telegram push via Supabase Edge Function
     board.querySelectorAll("[data-req-steal]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const who = btn.dataset.who;
         const opp = otherOf(who);
         const s = stealMissions.find((x) => x.id === btn.dataset.reqSteal);
         if (!s) return;
+        const reqId = "req_" + Date.now();
         const req = {
-          id: "req_" + Date.now(),
+          id: reqId,
           stealId: s.id,
           title: s.title,
           pts: s.pts,
@@ -1397,7 +1531,29 @@
         pending.unshift(req);
         saveKey("cm_pending", pending);
         renderAll();
-        openTgModal(req.id);
+        try {
+          const resp = await fetch(TG_FN_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "send_steal",
+              id: reqId,
+              mission_name: s.title,
+              pts: s.pts,
+              requester: who
+            })
+          });
+          const res = await resp.json();
+          if (res && res.telegram_sent) {
+            showToast(`${names[opp]}님 텔레그램으로 요청을 보냈어요!`);
+          } else {
+            showToast((res && res.reason) ? res.reason : "대기함에 등록했어요!");
+            openTgModal(reqId);
+          }
+        } catch (e) {
+          showToast("대기함에 등록했어요! (알림 전송 재시도 필요)");
+          openTgModal(reqId);
+        }
       });
     });
 
@@ -1520,7 +1676,7 @@
     document.getElementById("tgModal").classList.remove("open");
   });
 
-  document.getElementById("tgAcceptBtn").addEventListener("click", () => {
+  document.getElementById("tgAcceptBtn").addEventListener("click", async () => {
     const idx = pending.findIndex((p) => p.id === currentModalReqId);
     if (idx === -1) return;
     const req = pending[idx];
@@ -1534,9 +1690,16 @@
     document.getElementById("tgModal").classList.remove("open");
     showToast(`${names[req.target]} → ${names[req.from]} ${taken}P 이동 완료!`);
     renderAll();
+    try {
+      await fetch(TG_FN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "resolve_pending", id: req.id, decision: "accepted" })
+      });
+    } catch (e) {}
   });
 
-  document.getElementById("tgRejectBtn").addEventListener("click", () => {
+  document.getElementById("tgRejectBtn").addEventListener("click", async () => {
     const idx = pending.findIndex((p) => p.id === currentModalReqId);
     if (idx === -1) return;
     const req = pending[idx];
@@ -1546,6 +1709,13 @@
     document.getElementById("tgModal").classList.remove("open");
     showToast("요청이 거절됐어요.");
     renderAll();
+    try {
+      await fetch(TG_FN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "resolve_pending", id: req.id, decision: "rejected" })
+      });
+    } catch (e) {}
   });
 
   // 30s re-check modal logic
@@ -1658,6 +1828,7 @@
   }
 
   renderAll();
+  initCloudSync();
 })();
 </script>
 <script>
