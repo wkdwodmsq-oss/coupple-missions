@@ -70,7 +70,7 @@
   }
 
   body {
-    padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
+    padding: 10px 12px calc(88px + env(safe-area-inset-bottom));
   }
 
   .app {
@@ -78,58 +78,44 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
 
-  /* Header */
+  /* Header (slim single-bar for tablet) */
   .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 12px 16px;
+    border-radius: 14px;
+    padding: 6px 10px;
     box-shadow: var(--shadow);
   }
 
-  .brand {
+  .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-width: 0;
+    gap: 6px;
+    margin-left: auto;
   }
 
-  .brand img {
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
-  .brand-text h1 {
-    margin: 0;
-    font-family: "Jua", "Pretendard", sans-serif;
-    font-size: 21px;
-    font-weight: 400;
-    letter-spacing: -0.2px;
-    line-height: 1.15;
-  }
-
-  .brand-text .sub {
+  .date-chip {
     font-size: 12px;
+    font-weight: 700;
     color: var(--muted);
-    margin-top: 2px;
+    padding: 0 6px;
+    white-space: nowrap;
   }
 
   .tabs {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     background: var(--surface-soft);
-    padding: 4px;
-    border-radius: 14px;
+    padding: 3px;
+    border-radius: 11px;
     border: 1px solid var(--line);
   }
 
@@ -138,11 +124,11 @@
     background: transparent;
     color: var(--muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 10px 16px;
-    min-height: 44px;
-    border-radius: 10px;
+    padding: 7px 13px;
+    min-height: 36px;
+    border-radius: 9px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -926,28 +912,20 @@
 </div>
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <img src="_platform/pictures/trophy.png" alt="">
-      <div class="brand-text">
-        <h1>우리 부부 미션보드</h1>
-        <div class="sub" id="todayLabel">가로 태블릿용 1차 시안</div>
-      </div>
-    </div>
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="board">미션 보드</button>
       <button class="tab-btn" data-tab="shop">보상 상점</button>
-      <button class="pin-lock-btn" id="manualLockBtn" title="화면 잠금">🔒 잠금</button>
-  <button class="tab-btn" data-tab="history">
+      <button class="tab-btn" data-tab="history">
         기록·대기함
         <span class="badge hidden" id="pendingBadge">0</span>
       </button>
     </nav>
+    <div class="topbar-actions">
+      <span class="date-chip" id="todayLabel"></span>
+      <button class="btn btn-ghost btn-sm" id="resetTodayBtn" title="오늘 체크 초기화">초기화</button>
+      <button class="pin-lock-btn" id="manualLockBtn" title="화면 잠금">🔒 잠금</button>
+    </div>
   </header>
-
-  <div class="preview-note">
-    <span><b>1차 시안 안내</b> · <b>+ 버튼</b>으로 미션을 추가하고, 타이머는 필요한 미션만 설정해요.</span>
-    <button class="btn btn-ghost btn-sm" id="resetTodayBtn">오늘 체크 초기화</button>
-  </div>
 
   <!-- TAB 1: SPLIT BOARD -->
   <section id="tab-board" class="board"></section>
@@ -1309,7 +1287,7 @@
   const today = new Date();
   const days = ["일", "월", "화", "수", "목", "금", "토"];
   document.getElementById("todayLabel").textContent =
-    `${today.getFullYear()}.${today.getMonth() + 1}.${today.getDate()}(${days[today.getDay()]}) · 가로 태블릿 시안`;
+    `${today.getMonth() + 1}.${today.getDate()}(${days[today.getDay()]})`;
 
   function showToast(msg) {
     const el = document.getElementById("toast");

@@ -1,5 +1,5 @@
 // Network-first service worker so updates pushed to GitHub Pages appear immediately on reload.
-const CACHE_NAME = 'couple-missions-v3';
+const CACHE_NAME = 'couple-missions-v4';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
