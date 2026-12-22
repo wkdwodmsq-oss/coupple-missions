@@ -733,6 +733,158 @@
     grid-template-columns: 1fr 1fr 1fr;
   }
 
+  .seg-btn.shared.active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .seg-btn.shared.active {
+      background: #172554;
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+  }
+
+  /* Shared Goal Strip (full-width slim bar above 2-col board) */
+  .shared-strip {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .shared-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .shared-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .shared-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .shared-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .shared-card {
+    flex: 1 1 300px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--surface-soft);
+    transition: all 0.15s ease;
+  }
+
+  .shared-card.awarded {
+    background: var(--earn-bg);
+    border-color: color-mix(in srgb, var(--earn) 45%, var(--line));
+  }
+
+  .shared-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .shared-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shared-info {
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .shared-toggles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .shared-btn {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 7px 12px;
+    min-height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.12s ease;
+  }
+
+  .shared-btn.jaeeun.checked {
+    background: var(--jaeeun);
+    border-color: var(--jaeeun);
+    color: #fff;
+  }
+
+  .shared-btn.wonkyung.checked {
+    background: var(--wonkyung);
+    border-color: var(--wonkyung);
+    color: #fff;
+  }
+
+  .shared-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  .shared-status.done {
+    background: var(--earn);
+    border-color: var(--earn);
+    color: #fff;
+  }
+
+  .shared-status.half {
+    background: var(--steal-bg);
+    border-color: var(--steal-line);
+    color: var(--steal);
+  }
+
   .seg-btn {
     border: 1px solid var(--line);
     background: var(--surface-soft);
@@ -927,8 +1079,11 @@
     </div>
   </header>
 
-  <!-- TAB 1: SPLIT BOARD -->
-  <section id="tab-board" class="board"></section>
+  <!-- TAB 1: SHARED + SPLIT BOARD -->
+  <section id="tab-board" style="display:flex; flex-direction:column; gap:10px;">
+    <div id="sharedStrip" class="shared-strip"></div>
+    <div id="splitBoard" class="board"></div>
+  </section>
 
   <!-- TAB 2: REWARD SHOP -->
   <section id="tab-shop" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
@@ -1020,10 +1175,12 @@
     <form id="addMissionForm" style="display:flex; flex-direction:column; gap:12px;">
       <div class="field-group">
         <div class="field-label">미션 종류</div>
-        <div class="seg-group" id="kindSeg">
-          <button type="button" class="seg-btn earn active" data-kind="earn">💰 일일 미션</button>
-          <button type="button" class="seg-btn steal" data-kind="steal">⚡ 공통 뺏기</button>
+        <div class="seg-group three" id="kindSeg">
+          <button type="button" class="seg-btn shared" data-kind="shared">🤝 공동목표</button>
+          <button type="button" class="seg-btn earn active" data-kind="earn">🎯 개인목표</button>
+          <button type="button" class="seg-btn steal" data-kind="steal">⚡ 뺏어오기</button>
         </div>
+        <div class="field-hint hidden" id="sharedHint" style="font-size:11.5px; color:var(--muted); margin-top:4px;">재은·은경 둘 다 체크해야 각자 포인트가 지급돼요.</div>
       </div>
 
       <div class="field-group" id="targetGroup">
@@ -1095,6 +1252,9 @@
   const DEFAULT_DATA = {
     points: { jaeeun: 120, wonkyung: 120 },
     earnMissions: {
+      shared: [
+        { id: "sh_1", title: "술 안 먹기", pts: 50, jaeeun: false, wonkyung: false, awarded: false }
+      ],
       jaeeun: [
         { id: "e_j1", title: "밤에 샤워하고 수건·속옷 정리하고 자기", pts: 10, done: false, timerSec: 30, checkNote: STARTER_CHECK_NOTES.e_j1 },
         { id: "e_j2", title: "한이 젖병·식기 정리 마무리", pts: 10, done: false, timerSec: 0 },
@@ -1173,6 +1333,9 @@
       }
       if (row.earn_missions && (Array.isArray(row.earn_missions.jaeeun) || Array.isArray(row.earn_missions.wonkyung))) {
         earnMissions = row.earn_missions;
+        if (!Array.isArray(earnMissions.shared)) {
+          earnMissions.shared = DEFAULT_DATA.earnMissions.shared.map((x) => ({ ...x }));
+        }
         localStorage.setItem("cm_earn_missions", JSON.stringify(earnMissions));
       }
       if (Array.isArray(row.steal_missions) && row.steal_missions.length > 0) {
@@ -1270,6 +1433,9 @@
 
   let points = loadKey("cm_points", DEFAULT_DATA.points);
   let earnMissions = loadKey("cm_earn_missions", DEFAULT_DATA.earnMissions);
+  if (!Array.isArray(earnMissions.shared)) {
+    earnMissions.shared = DEFAULT_DATA.earnMissions.shared.map((x) => ({ ...x }));
+  }
   let stealMissions = loadKey("cm_steal_missions", DEFAULT_DATA.stealMissions);
   let rewards = loadKey("cm_rewards", DEFAULT_DATA.rewards);
   let pending = loadKey("cm_pending", DEFAULT_DATA.pending);
@@ -1360,9 +1526,11 @@
 
   function syncModalFields() {
     const isEarn = modalKind === "earn";
+    const isShared = modalKind === "shared";
     document.getElementById("targetGroup").classList.toggle("hidden", !isEarn);
     document.getElementById("timerSecGroup").classList.toggle("hidden", !isEarn);
     document.getElementById("timerPresetsGroup").classList.toggle("hidden", !isEarn);
+    document.getElementById("sharedHint").classList.toggle("hidden", !isShared);
     const secVal = parseInt(timerInput.value, 10) || 0;
     const showNote = isEarn && secVal > 0;
     checkNoteGroup.classList.toggle("hidden", !showNote);
@@ -1435,10 +1603,15 @@
     const pts = Math.max(1, parseInt(document.getElementById("newMissionPts").value, 10) || 10);
     if (!title) return;
 
-    if (modalKind === "steal") {
+    if (modalKind === "shared") {
+      if (!Array.isArray(earnMissions.shared)) earnMissions.shared = [];
+      earnMissions.shared.push({ id: "sh_" + Date.now(), title, pts, jaeeun: false, wonkyung: false, awarded: false });
+      saveKey("cm_earn_missions", earnMissions);
+      showToast(`공동목표 "${title}" (각 +${pts}P) 추가!`);
+    } else if (modalKind === "steal") {
       stealMissions.push({ id: "s_" + Date.now(), title, pts });
       saveKey("cm_steal_missions", stealMissions);
-      showToast(`공통 뺏기 미션 "${title}" 추가 완료!`);
+      showToast(`뺏어오기 미션 "${title}" 추가 완료!`);
     } else {
       const timerSec = Math.max(0, Math.min(600, parseInt(timerInput.value, 10) || 0));
       const checkNote = document.getElementById("newMissionNote").value.trim();
@@ -1477,8 +1650,77 @@
     });
   });
 
+  function renderSharedStrip() {
+    const strip = document.getElementById("sharedStrip");
+    if (!strip) return;
+    const sharedList = Array.isArray(earnMissions.shared) ? earnMissions.shared : [];
+    const doneCnt = sharedList.filter((s) => s.awarded).length;
+    strip.innerHTML = `
+      <div class="shared-head">
+        <div class="shared-title">🤝 공동목표 <span class="shared-sub">· 둘 다 성공해야 각자 지급 (${doneCnt}/${sharedList.length})</span></div>
+      </div>
+      <div class="shared-list" id="sharedList"></div>
+    `;
+    const listEl = strip.querySelector("#sharedList");
+    if (sharedList.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">+ 버튼으로 공동목표를 추가해 보세요.</div>`;
+      return;
+    }
+    sharedList.forEach((s) => {
+      const both = Boolean(s.jaeeun && s.wonkyung);
+      const half = !both && Boolean(s.jaeeun || s.wonkyung);
+      const statusText = both ? "성공 🎉" : (half ? "1/2 대기" : "0/2");
+      const statusCls = both ? "done" : (half ? "half" : "");
+      const card = document.createElement("div");
+      card.className = `shared-card ${s.awarded ? "awarded" : ""}`;
+      card.innerHTML = `
+        <div class="shared-meta">
+          <div class="shared-name">${escapeHtml(s.title)}</div>
+          <div class="shared-info">
+            <span>각 <b>+${s.pts}P</b></span>
+            <span class="shared-status ${statusCls}">${statusText}</span>
+          </div>
+        </div>
+        <div class="shared-toggles">
+          <button type="button" class="shared-btn jaeeun ${s.jaeeun ? "checked" : ""}" data-sh-who="jaeeun">${s.jaeeun ? "✓ " : ""}재은</button>
+          <button type="button" class="shared-btn wonkyung ${s.wonkyung ? "checked" : ""}" data-sh-who="wonkyung">${s.wonkyung ? "✓ " : ""}은경</button>
+        </div>
+      `;
+      card.querySelectorAll("[data-sh-who]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const w = btn.dataset.shWho;
+          s[w] = !s[w];
+          const nowBoth = Boolean(s.jaeeun && s.wonkyung);
+          if (nowBoth && !s.awarded) {
+            s.awarded = true;
+            points.jaeeun += s.pts;
+            points.wonkyung += s.pts;
+            saveKey("cm_earn_missions", earnMissions);
+            saveKey("cm_points", points);
+            addLog(`공동목표 · ${s.title} 둘 다 성공!`, `각 +${s.pts}P`);
+            showToast(`🎉 둘 다 성공! 재은·은경 각 +${s.pts}P!`);
+          } else if (!nowBoth && s.awarded) {
+            s.awarded = false;
+            points.jaeeun -= s.pts;
+            points.wonkyung -= s.pts;
+            saveKey("cm_earn_missions", earnMissions);
+            saveKey("cm_points", points);
+            addLog(`공동목표 · ${s.title} 취소`, `각 -${s.pts}P`);
+            showToast(`공동 성공 취소 — 각 -${s.pts}P`);
+          } else {
+            saveKey("cm_earn_missions", earnMissions);
+            showToast(s[w] ? `${names[w]} 체크 완료! 상대도 성공하면 지급돼요` : `${names[w]} 체크 취소`);
+          }
+          renderAll();
+        });
+      });
+      listEl.appendChild(card);
+    });
+  }
+
   function renderBoard() {
-    const board = document.getElementById("tab-board");
+    renderSharedStrip();
+    const board = document.getElementById("splitBoard");
     board.innerHTML = "";
 
     ["jaeeun", "wonkyung"].forEach((who) => {
@@ -1507,12 +1749,12 @@
         </div>
 
         <div class="sec-head">
-          <div class="sec-title earn">💰 포인트 벌기 · 내 일일 미션</div>
+          <div class="sec-title earn">🎯 개인목표</div>
         </div>
         <div class="mission-list" id="earn-${who}"></div>
 
         <div class="sec-head" style="margin-top:6px;">
-          <div class="sec-title steal">⚡ 포인트 뺏기 · 공통 할 일 대신하기</div>
+          <div class="sec-title steal">⚡ 뺏어오기</div>
         </div>
         <div class="mission-list" id="steal-${who}"></div>
       `;
@@ -1881,6 +2123,13 @@
     ["jaeeun", "wonkyung"].forEach((w) => {
       (earnMissions[w] || []).forEach((m) => (m.done = false));
     });
+    if (Array.isArray(earnMissions.shared)) {
+      earnMissions.shared.forEach((s) => {
+        s.jaeeun = false;
+        s.wonkyung = false;
+        s.awarded = false;
+      });
+    }
     saveKey("cm_earn_missions", earnMissions);
     document.getElementById("confirmModal").classList.remove("open");
     showToast("오늘 미션 체크를 초기화했어요!");
